@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Salama Gate | Admin Dashboard</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+  </head>
+
+  <body class="dashboard-page">
+    <div class="dashboard-container">
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <h2>Salama Gate</h2>
+
+        <nav>
+          <a href="#" class="active"> Dashboard</a>
+          <a href="#"> Student</a>
+          <a href="#">Teachers & Staff</a>
+          <a href="#">QR Code Management</a>
+          <a href="#">Attendance</a>
+          <a href="#">SMS Notification</a>
+          <a href="#">Reports</a>
+          <a href="#">School Settings</a>
+        </nav>
+        <a href="{{ url_for('logout') }}" class="logout-link">Logout</a>
+      </aside>
+
+      <!-- Main Content-->
+      <main class="dashboard-main">
+        <header class="dashboard-header">
+          <div>
+            <h1>Admin Dashboard</h1>
+            <p>Karibu Salama Gate - <em>School safety & attendance</em></p>
+          </div>
+        </header>
+
+        <!-- Summary Cards-->
+        <section class="dashboard-stats">
+          <div class="stat-card">
+            <h3>Total Students</h3>
+            <p>0</p>
+          </div>
+          <div class="stat-card">
+            <h3>Present Today</h3>
+            <p>0</p>
+          </div>
+
+          <div class="stat-card">
+            <h3>Absent Today</h3>
+            <p>0</p>
+          </div>
+
+          <div class="stat-card">
+            <h3>Yet to Arrive</h3>
+            <p>0</p>
+          </div>
+        </section>
+
+        <!-- Dashboard Activity -->
+        <section class="dashboard-activity">
+          <h2>Recent Activity</h2>
+          <p>Student attendance activity will appear here</p>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

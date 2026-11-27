@@ -88,7 +88,7 @@ def validate_student_data(data):
 
 @app.route("/")
 def home():
-  return "School Track API is running!"
+  return "Salama Gate API is running!"
 
 @app.route("/students", methods=["POST"])
 def create_student():

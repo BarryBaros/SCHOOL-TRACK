@@ -1,4 +1,4 @@
-from flask import Flask, request, jsonify, send_file, session
+from flask import Flask, request, jsonify, send_file, session, render_template, redirect, url_for
 from werkzeug.security import generate_password_hash, check_password_hash
 from datetime import datetime
 from extensions import db
@@ -96,7 +96,44 @@ def validate_student_data(data):
 
 @app.route("/")
 def home():
-  return "School Track API is running!"
+  return "Karibu Salama Gate!"
+
+
+@app.route("/dashboard")
+def dashboard():
+   if "user_id" not in session:
+      return redirect(url_for("login"))
+   
+   return render_template("dashboard.html")
+
+
+@app.route("/logout")
+def logout():
+   session.clear()
+   return redirect(url_for("login"))
+
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+   if request.method == "GET":
+      return render_template("login.html")
+   
+   email = request.form.get("email")
+   password = request.form.get("password")
+
+   user = User.query.filter_by(email=email).first()
+
+   if not user or not user.is_active or not check_password_hash(user.password_hash, password):
+      return "Invalid email or password", 401
+
+   session["user_id"] = user.id
+   session["user_role"] = user.role
+
+   return redirect(url_for("dashboard"))
+
+  
+
+
 
 @app.route("/students", methods=["POST"])
 def create_student():

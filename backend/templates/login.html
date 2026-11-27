@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Salama Gate | Login</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+  </head>
+  <body>
+    <h1>Welcome to Salama Gate</h1>
+    <p>School Attendance & Child Safety System</p>
+
+    <div class="login-container">
+      <h2>Teacher Login</h2>
+
+      <p id="login-message"></p>
+
+      <form method="POST" action="{{ url_for('login') }}">
+        <div>
+          <label for="email">Email Address</label>
+          <input type="email" id="email" name="email" required />
+        </div>
+
+        <div>
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" required />
+        </div>
+
+        <button type="submit">Login</button>
+      </form>
+      <p>
+        Forgot your password?
+        <a href="#">Contact your school administrator</a>
+      </p>
+    </div>
+  </body>
+</html>
