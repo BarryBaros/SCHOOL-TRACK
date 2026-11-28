@@ -33,6 +33,9 @@
       <main class="dashboard-main">
         <header class="dashboard-header">
           <div>
+            <button class="menu-toggle" id="menuToggle">
+              <box-icon name="menu"></box-icon>
+            </button>
             <h1>Admin Dashboard</h1>
             <p>Karibu Salama Gate - <em>School safety & attendance</em></p>
           </div>
@@ -61,11 +64,20 @@
         </section>
 
         <!-- Dashboard Activity -->
-        <section class="dashboard-activity">
-          <h2>Recent Activity</h2>
-          <p>Student attendance activity will appear here</p>
-        </section>
+        <div class="dashboard-panels">
+          <section class="dashboard-activity">
+            <h2>Recent Activity</h2>
+            <p>Student attendance activity will appear here</p>
+          </section>
+
+          <section class="dashboard-summary">
+            <h2>Attendance Summary</h2>
+            <p>Present and absent days per student per term</p>
+          </section>
+        </div>
       </main>
     </div>
+    
+    <script src="https://unpkg.com/boxicons@2.1.4/dist/boxicons.js"></script>
   </body>
 </html>

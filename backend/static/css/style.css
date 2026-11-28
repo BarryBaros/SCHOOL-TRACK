@@ -232,3 +232,58 @@ body > p {
   font-weight: bold;
   margin: 0;
 }
+
+/* Activity Area  */
+.dashboard-activity {
+  color: maroon;
+  background-color: #ffffff;
+  padding: 10px;
+  border-radius: 10px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+  /* border-style: dotted; */
+}
+
+.dashboard-activity p {
+  color: goldenrod;
+}
+
+/* summary Area  */
+.dashboard-summary {
+  background-color: #ffffff;
+  padding: 10px;
+  border-radius: 10px;
+  box-shadow: 0 3px 10px rgba(11, 6, 6, 0.05);
+  /* border-style: dotted; */
+  color: maroon;
+}
+
+.dashboard-summary h2 {
+  /* color: goldenrod; */
+}
+
+.dashboard-summary p {
+  color: goldenrod;
+}
+
+.dashboard-panels {
+  display: flex;
+  gap: 20px;
+}
+
+@media (max-width: 600px) {
+  .dashboard-panels {
+    flex-direction: column;
+  }
+
+  .dashboard-container {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    display: none;
+  }
+
+  .sidebar.active {
+    display: block;
+  }
+}
