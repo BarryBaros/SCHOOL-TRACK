@@ -1,6 +1,6 @@
 from flask import Flask, request, jsonify, send_file, session, render_template, redirect, url_for
 from werkzeug.security import generate_password_hash, check_password_hash
-from datetime import datetime
+from datetime import datetime, date, time, timedelta, timezone
 from extensions import db
 import os
 import requests
@@ -23,6 +23,8 @@ db.init_app(app)
 
 from models.student import Student
 from models.attendance import Attendance
+ATTENDANCE_CUTOFF = time(9, 30)
+KENYA_TIMEZONE = timezone(timedelta(hours=3))
 from models.sms_notification import SMSNotification
 from models.guardian import Guardian
 from models.qr_code import StudentQRCode
@@ -103,8 +105,81 @@ def home():
 def dashboard():
    if "user_id" not in session:
       return redirect(url_for("login"))
+
+   now = datetime.now(KENYA_TIMEZONE)
+   today = now.date()
+
+   recent_arrivals = db.session.query(
+      Attendance,
+      Student
+   ).join(
+      Student,
+      Attendance.student_id == Student.id
+   ).order_by(
+      Attendance.attendance_date.desc(),
+      Attendance.arrival_time.desc()
+   ).limit(10).all()
+
+   recent_departures = db.session.query(
+      Attendance,
+      Student
+   ).join(
+      Student,
+      Attendance.student_id == Student.id
+   ).filter(
+      Attendance.departure_time.isnot(None)
+   ).order_by(
+      Attendance.departure_time.desc()
+   ).limit(10).all()
+
+   recent_activities = []
+
+   for attendance, student in recent_arrivals:
+      recent_activities.append({
+         "student_name": f"{student.first_name} {student.last_name}",
+         "admission_number": student.admission_number,
+         "activity_type": "Arrival",
+         "activity_time": attendance.arrival_time
+      })
+
+   for attendance, student in recent_departures:
+      recent_activities.append({
+         "student_name": f"{student.first_name} {student.last_name}",
+         "admission_number": student.admission_number,
+         "activity_type": "Departure",
+         "activity_time": attendance.departure_time
+      })
+
+   recent_activities.sort(
+      key=lambda activity: activity["activity_time"],
+      reverse=True
+   )
+
+   recent_activities = recent_activities[:10]
+
+   total_students = Student.query.count()
+
+   present_today = Attendance.query.filter_by(
+      attendance_date=today
+   ).with_entities(Attendance.student_id).distinct().count()
+
+   not_arrived = total_students - present_today
+
+   if now.time() >= ATTENDANCE_CUTOFF:
+      absent_today = not_arrived
+      yet_to_arrive = 0
+   else:
+      absent_today = 0
+      yet_to_arrive = not_arrived
    
-   return render_template("dashboard.html")
+   return render_template(
+      "dashboard.html",
+      total_students=total_students,
+      present_today=present_today,
+      absent_today=absent_today,
+      yet_to_arrive=yet_to_arrive,
+      recent_activities=recent_activities
+      )
 
 
 @app.route("/logout")
@@ -563,7 +638,8 @@ def record_arrival():
          "message": "Student not found"
       }), 404
 
-   today = datetime.today().date()
+   now = datetime.now(KENYA_TIMEZONE)
+   today = now.date()
 
    existing_attendance = Attendance.query.filter_by(
       student_id=student.id,
@@ -578,7 +654,7 @@ def record_arrival():
    attendance = Attendance(
       student_id=student.id,
       attendance_date=today,
-      arrival_time=datetime.now()
+      arrival_time=now.replace(tzinfo=None)
    )
 
    db.session.add(attendance)
@@ -629,7 +705,8 @@ def record_departure():
          "message": "Student not found"
       }), 404
    
-   today = datetime.today().date()
+   now = datetime.now(KENYA_TIMEZONE)
+   today = now.date()
 
    attendance = Attendance.query.filter_by(
       student_id=student.id,
@@ -648,7 +725,7 @@ def record_departure():
          "message": "Student has already departed today."
       }), 409
 
-   attendance.departure_time = datetime.now()
+   attendance.departure_time = now.replace(tzinfo=None)
    
    db.session.commit()
 

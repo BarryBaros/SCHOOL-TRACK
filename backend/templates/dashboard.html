@@ -13,7 +13,11 @@
   <body class="dashboard-page">
     <div class="dashboard-container">
       <!-- Sidebar -->
+      <div class="sidebar-overlay" id="sidebarOverlay"></div>
       <aside class="sidebar">
+        <button class="close-menu" id="closeMenu">
+          <box-icon name="x"></box-icon>
+        </button>
         <h2>Salama Gate</h2>
 
         <nav>
@@ -45,21 +49,21 @@
         <section class="dashboard-stats">
           <div class="stat-card">
             <h3>Total Students</h3>
-            <p>0</p>
+            <p>{{ total_students}}</p>
           </div>
           <div class="stat-card">
             <h3>Present Today</h3>
-            <p>0</p>
+            <p>{{ present_today }}</p>
           </div>
 
           <div class="stat-card">
             <h3>Absent Today</h3>
-            <p>0</p>
+            <p>{{ absent_today }}</p>
           </div>
 
           <div class="stat-card">
             <h3>Yet to Arrive</h3>
-            <p>0</p>
+            <p>{{ yet_to_arrive }}</p>
           </div>
         </section>
 
@@ -67,7 +71,24 @@
         <div class="dashboard-panels">
           <section class="dashboard-activity">
             <h2>Recent Activity</h2>
-            <p>Student attendance activity will appear here</p>
+            {% if recent_activities %}
+            <ul class="activity-list">
+              {% for activity in recent_activities %}
+              <li>
+                <strong>{{ activity.student_name}}</strong>
+                <span class="{{ activity.activity_type|lower }}"
+                  >{{ activity.activity_type }}
+                </span>
+                <time
+                  >{{ activity.activity_time.strftime("%d %b %Y, %I:%M %p")
+                  }}</time
+                >
+              </li>
+              {% endfor %}
+            </ul>
+            {% else %}
+            <p>No attendance activity recorded yet.</p>
+            {% endif %}
           </section>
 
           <section class="dashboard-summary">
@@ -77,7 +98,8 @@
         </div>
       </main>
     </div>
-    
+
     <script src="https://unpkg.com/boxicons@2.1.4/dist/boxicons.js"></script>
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
   </body>
 </html>
