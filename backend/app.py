@@ -23,6 +23,7 @@ db.init_app(app)
 
 from models.student import Student
 from models.attendance import Attendance
+from models.term import Term
 ATTENDANCE_CUTOFF = time(9, 30)
 KENYA_TIMEZONE = timezone(timedelta(hours=3))
 from models.sms_notification import SMSNotification
@@ -180,6 +181,63 @@ def dashboard():
       yet_to_arrive=yet_to_arrive,
       recent_activities=recent_activities
       )
+
+@app.route("/school-terms")
+def school_terms():
+   if "user_id" not in session:
+      return redirect(url_for("login"))
+
+   terms = Term.query.order_by(Term.start_date.desc()).all()
+
+   return render_template(
+      "school_terms.html",
+      terms=terms
+   )
+
+@app.route("/school-terms/add", methods=["POST"])
+def add_school_term():
+   if "user_id" not in session:
+      return jsonify({"error": "Please log in first"}), 401
+
+   if session.get("user_role") != "ADMIN":
+      return jsonify({"error": "Access denied"}), 403
+
+   data = request.get_json()
+
+   if not isinstance(data, dict):
+      return jsonify({"error": "Invalid request data"}), 400
+
+   name = data.get("name")
+   start_date = data.get("start_date")
+   end_date = data.get("end_date")
+
+   if not name or not start_date or not end_date:
+      return jsonify({"error": "All fields are required"}), 400
+   
+   try:
+      start_date = date.fromisoformat(start_date)
+      end_date = date.fromisoformat(end_date)
+   except (ValueError, TypeError):
+      return jsonify({"error": "Invalid date format. Use YYYY-MM-DD"}), 400
+   
+   if end_date < start_date:
+      return jsonify({"error": "End date cannot be before start date"}), 400
+
+   new_term = Term(
+      name=name,
+      start_date=start_date,
+      end_date=end_date,
+      is_active=False
+   )
+
+   db.session.add(new_term)
+   db.session.commit()
+
+   return jsonify({
+      "message": "School term created successfully",
+      "term_id": new_term.id,
+      "name": new_term.name
+   }), 201
 
 
 @app.route("/logout")
